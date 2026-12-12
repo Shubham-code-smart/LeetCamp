@@ -14,7 +14,8 @@ import {
   Scale,
   Search,
   Flame,
-  Sparkles
+  Sparkles,
+  GitBranch
 } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
 import { CommandPalette } from './CommandPalette';
@@ -59,7 +60,8 @@ export function Navbar() {
     { href: '/', label: 'Companies', icon: Building2, active: pathname === '/' || pathname.startsWith('/company') },
     { href: '/lookup', label: 'Lookup', icon: Search, active: pathname.startsWith('/lookup') },
     { href: '/patterns', label: 'Patterns', icon: Layers, active: pathname.startsWith('/patterns') },
-    { href: '/custom/dp', label: 'My DP', icon: Sparkles, active: pathname.startsWith('/custom') },
+    { href: '/custom/dp', label: 'My DP', icon: Sparkles, active: pathname.startsWith('/custom/dp') },
+    { href: '/custom/graph', label: 'My Graph', icon: GitBranch, active: pathname.startsWith('/custom/graph') },
     { href: '/practice', label: 'Practice', icon: Zap, active: pathname.startsWith('/practice') },
     { href: '/progress', label: 'Progress', icon: BarChart3, active: pathname.startsWith('/progress') },
     { href: '/compare', label: 'Compare', icon: Scale, active: pathname.startsWith('/compare') },
