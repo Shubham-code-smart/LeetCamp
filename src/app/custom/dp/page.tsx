@@ -4,6 +4,9 @@ import { CustomDPSection } from '@/components/custom/CustomDPSection';
 export const metadata: Metadata = {
   title: 'My Custom DP Problems | LeetCamp',
   description: 'Personalized Dynamic Programming problem list with custom questions',
+  alternates: {
+    canonical: '/custom/dp',
+  },
 };
 
 export default function CustomDPPage() {

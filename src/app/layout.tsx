@@ -5,8 +5,28 @@ import { BootSequence } from '@/components/BootSequence';
 import { getDatasetMetadata } from '@/lib/db';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://leet-camp.vercel.app'),
   title: 'LeetCamp — Company-wise LeetCode & DSA Patterns Explorer',
   description: 'Explore real-world technical interview questions across 429+ companies and 48 curated DSA algorithmic patterns.',
+  applicationName: 'LeetCamp',
+  keywords: [
+    'LeetCamp',
+    'LeetCode',
+    'DSA patterns',
+    'coding interview',
+    'company wise coding questions',
+  ],
+  openGraph: {
+    type: 'website',
+    siteName: 'LeetCamp',
+    title: 'LeetCamp — Company-wise LeetCode & DSA Patterns Explorer',
+    description: 'Explore real-world technical interview questions across companies and DSA patterns.',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'LeetCamp',
+    description: 'Company-wise LeetCode and DSA interview preparation.',
+  },
   icons: {
     icon: [
       { url: '/icon.svg', type: 'image/svg+xml' },
