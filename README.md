@@ -51,6 +51,9 @@ The goal is simple:
 - **Topic Tags and Text Search**: Server-side SQL search across problem titles, companies, and pattern categories.
 - **Dynamic Sorting**: Sort questions by Frequency Score, Acceptance Rate, Accuracy %, Difficulty, and Problem Title.
 - **Direct Official Links**: Direct links to official LeetCode and problem URLs.
+- **Interactive Custom Graph Roadmap (`/custom/graph`)**: Visual day-wise graph canvas (`GraphStructureCanvas`) with Top-to-Bottom (`TB`) and Left-to-Right (`LR`) layouts, draggable nodes with persisted positions (`localStorage`), collapsible topic nodes, zoom/pan/fullscreen controls, custom topic creation, multi-platform URL auto-detection (LeetCode, GeeksforGeeks, AtCoder, CSES, Codeforces, CodeStudio, HackerRank, custom), difficulty/tag/status filters, tree view toggle, and submission history logging (`Solved`, `Attempted`, `Revisit` with language, complexities, link, and notes).
+- **Custom DP Section (`/custom/dp`)**: Personalized Dynamic Programming problem tracker with nested categorization and custom question management.
+- **Company Comparison, Practice, Prepare, Progress & Lookup**: Dedicated routes for comparing companies (`/compare`), practicing (`/practice`), study plans (`/prepare`), progress overview (`/progress`), and cross-question search (`/lookup`).
 - **CRT Phosphor Terminal Aesthetic**: High-contrast, responsive terminal-inspired UI with scanline styling and monospace typography.
 
 ---
@@ -79,6 +82,16 @@ Explore **48 DSA Patterns** structured across 6 Roadmap Pillars:
 4. *Algorithmic Techniques* (Two Pointers, Sliding Window, Binary Search, Searching, Sorting, Prefix Sum, Kadane)
 5. *Dynamic Programming & Recursion* (Dynamic Programming, LCS, Recursion, Backtracking, Divide & Conquer, Greedy)
 6. *Math & Advanced Concepts* (Bit Magic, Mathematics, Number Theory, Combinatorial, Game Theory, Matrix, Geometric, Sqrt Decomposition, Heap, Hashing, Map, Set)
+
+### 3. Custom Graph Roadmap (`/custom/graph`)
+Build and track a personalized, day-wise Graph bootcamp roadmap:
+- Pre-seeded with a 4-day progression (**Terminology & Representation**, **BFS Traversal**, **DFS & Grid Problems**, and **Cycle Detection (BFS)**) across LeetCode, GeeksforGeeks, AtCoder, and more.
+- Switch between interactive **Graph View** (`TB` / `LR` hierarchy, drag-to-reposition, zoom/pan, fullscreen, collapsible topics) and **Tree View**.
+- Click any problem node to open the detail modal for notes, tags, revision flags, difficulty, and **submission history records** (status, language, time/space complexity, submission URL, notes).
+- Paste any supported problem URL to auto-detect its platform and suggest a clean title.
+
+### 4. Custom DP Tracker (`/custom/dp`)
+Manage a personalized Dynamic Programming problem list with nested categorization and progress tracking.
 
 ---
 
@@ -158,18 +171,40 @@ LeetCamp/
 ├── src/
 │   ├── app/
 │   │   ├── api/
-│   │   │   ├── companies/                 # Company directories, problems & patterns
+│   │   │   ├── ai/companies/              # AI company suggestions
+│   │   │   ├── auth/                      # Guest login & session endpoints
+│   │   │   ├── companies/                 # Company directories, compare, problems, patterns & topics
+│   │   │   ├── mydp/questions/            # Custom DP questions endpoint
 │   │   │   ├── patterns/                  # DSA pattern directories & problem queries
+│   │   │   ├── plan/generate/             # Preparation plan generator
+│   │   │   ├── questions/search/          # Question lookup search endpoint
 │   │   │   └── health/                    # Health check endpoint
 │   │   ├── company/[company]/             # Company problem explorer page
+│   │   ├── compare/                       # Company comparison page
+│   │   ├── custom/
+│   │   │   ├── dp/                        # Custom DP tracker page
+│   │   │   └── graph/                     # Interactive custom graph roadmap page
+│   │   ├── lookup/                        # Question lookup page
 │   │   ├── patterns/                      # DSA patterns directory page
 │   │   │   └── [pattern]/                 # Pattern problem explorer page
+│   │   ├── practice/                      # Practice center page
+│   │   ├── prepare/                       # Preparation dashboard page
+│   │   ├── progress/                      # Progress dashboard page
 │   │   ├── globals.css                    # Global CSS and CRT scanlines
 │   │   ├── layout.tsx                     # Root layout
 │   │   └── page.tsx                       # Main directory leaderboard
 │   │
 │   ├── components/
+│   │   ├── custom/
+│   │   │   ├── CustomDPSection.tsx        # Custom DP tracker UI
+│   │   │   ├── CustomGraphSection.tsx     # Custom Graph section (graph/tree toggle, filters, auth)
+│   │   │   ├── DPProblemsData.ts          # DP seed dataset
+│   │   │   ├── GraphProblemModal.tsx      # Problem detail & submission history modal
+│   │   │   ├── GraphProblemsData.ts       # 4-day graph bootcamp seed topics & problems
+│   │   │   ├── GraphStructureCanvas.tsx   # Interactive TB/LR graph canvas with drag/zoom/pan
+│   │   │   └── graphUtils.ts              # Types, platform metadata & URL auto-detection
 │   │   ├── BootSequence.tsx               # Terminal boot animation
+│   │   ├── CommandPalette.tsx             # Command palette
 │   │   ├── CompanyDirectory.tsx           # Company directory component
 │   │   ├── PatternDirectory.tsx           # DSA Pattern directory component
 │   │   ├── PatternExplorer.tsx            # Pattern problem explorer table with checkboxes
@@ -177,7 +212,10 @@ LeetCamp/
 │   │   └── Navbar.tsx                     # Unified search bar (Company + Pattern) and header
 │   │
 │   └── lib/
-│       └── db.ts                          # Database connection and queries
+│       ├── auth.ts                        # Auth helpers
+│       ├── customDpDb.ts                  # Custom DP storage helpers
+│       ├── db.ts                          # Database connection and queries
+│       └── userProgress.ts                # User progress helpers
 │
 ├── Dockerfile
 ├── docker-compose.yml
