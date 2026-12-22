@@ -131,27 +131,123 @@ The dataset is organized for fast company-wise and pattern-wise querying and fil
 
 ## Architecture
 
-```text
-Company CSVs (470+ orgs) & Pattern CSVs (48 topics)
-                     |
-                     v
-             Ingestion Pipeline
-                     |
-                     v
-          SQLite Database [WAL Mode]
-                     |
-                     v
-           Next.js API Routes
-        /api/companies & /api/patterns
-                     |
-                     v
-     Company Directory & Pattern Roadmaps
-                     |
-                     v
-     Problem Explorer (Interactive Table)
-                     |
-                     v
-       LeetCode / Problem Statements
+### System Overview (Component Diagram)
+
+```mermaid
+flowchart TB
+    subgraph Data["Data & Ingestion Layer"]
+        CSV1["Company CSVs (470+ orgs)"]
+        CSV2["Pattern CSVs (48 topics)"]
+        ING["scripts/ingest.ts"]
+        DB[("SQLite problems.db (WAL Mode)")]
+        CSV1 --> ING
+        CSV2 --> ING
+        ING --> DB
+    end
+
+    subgraph Server["Next.js 15 App Router & APIs"]
+        API_C["/api/companies/*"]
+        API_P["/api/patterns/*"]
+        API_Q["/api/questions/search"]
+        API_PL["/api/plan/generate"]
+        API_DP["/api/mydp/questions"]
+        API_AI["/api/ai/companies"]
+        API_AUTH["/api/auth/*"]
+        DB --> API_C
+        DB --> API_P
+        DB --> API_Q
+        DB --> API_PL
+    end
+
+    subgraph Client["Frontend Views & Local State"]
+        PAGES["Company, Pattern, Compare, Practice, Prepare, Progress, Lookup"]
+        GRAPH["/custom/graph (GraphStructureCanvas + Tree View)"]
+        DP["/custom/dp (CustomDPSection)"]
+        LS[("Browser localStorage")]
+        API_C --> PAGES
+        API_P --> PAGES
+        API_Q --> PAGES
+        API_PL --> PAGES
+        API_AI --> GRAPH
+        API_AUTH --> GRAPH
+        API_AUTH --> DP
+        API_DP --> DP
+        PAGES <--> LS
+        GRAPH <--> LS
+    end
+
+    EXT["Official Problem Links (LeetCode, GFG, AtCoder, CSES, Codeforces)"]
+    PAGES --> EXT
+    GRAPH --> EXT
+```
+
+### How It Works (Request & Interaction Flow)
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant UI as Next.js UI
+    participant API as API Routes
+    participant DB as SQLite (problems.db)
+    participant LS as localStorage
+
+    Note over User,LS: Exploring Company / Pattern Problems
+    User->>UI: Open /company/[name] or /patterns/[pattern]
+    UI->>API: GET /api/companies/:company/problems (filters, sort, page)
+    API->>DB: Indexed SQL query (WAL mode)
+    DB-->>API: Matching rows & metadata
+    API-->>UI: Paginated JSON response
+    User->>UI: Mark problem as Solved
+    UI->>LS: Save progress locally
+
+    Note over User,LS: Custom Graph Roadmap (/custom/graph)
+    User->>UI: Paste problem URL
+    UI->>UI: detectPlatformFromUrl() parses platform & title
+    User->>UI: Drag node / toggle TB-LR / collapse topic / log submission
+    UI->>LS: Persist positions, status, notes & submissions
+```
+
+### Custom Graph Data Model (UML Class Diagram)
+
+```mermaid
+classDiagram
+    class CustomTopicNode {
+        +string id
+        +string name
+        +string? dayLabel
+        +string? parentTopic
+        +string? description
+    }
+
+    class CustomGraphProblem {
+        +string id
+        +string title
+        +string url
+        +number addedAt
+        +string? category
+        +PlatformType? platform
+        +string? difficulty
+        +string? notes
+        +string[]? tags
+        +string? solvedOn
+        +boolean? revision
+        +SubmissionRecord[]? submissions
+    }
+
+    class SubmissionRecord {
+        +string id
+        +string status
+        +string language
+        +string? timeComplexity
+        +string? spaceComplexity
+        +string? submissionUrl
+        +string? notes
+        +string submittedAt
+    }
+
+    CustomTopicNode "1" --> "*" CustomGraphProblem : groups
+    CustomGraphProblem "1" --> "*" SubmissionRecord : tracks
+    CustomTopicNode "0..1" --> "*" CustomTopicNode : parentTopic
 ```
 
 ---
